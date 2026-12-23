@@ -24,6 +24,7 @@ const towerSpots = [
 
 let gameStarted = false;
 let gameOver = false;
+let levelCompleted = false;
 let lives = 10;
 let coins = 40;
 const waveCounts = [3, 5, 7];
@@ -267,13 +268,19 @@ function startWave(waveIndex) {
 }
 
 function checkWaveComplete() {
-  if (!gameStarted || gameOver) return;
+  if (!gameStarted || gameOver || levelCompleted) return;
   if (enemiesToSpawn === 0 && enemies.length === 0) {
     if (currentWave + 1 < waveCounts.length) {
       startWave(currentWave + 1);
-    } else {
+    } else if (lives > 0) {
+      levelCompleted = true;
       gameStarted = false;
-      statusText.textContent = "Level 1 Complete!";
+      if (spawnTimer) {
+        clearInterval(spawnTimer);
+        spawnTimer = null;
+      }
+      cancelAnimationFrame(animationId);
+      statusText.textContent = "Level 1 Completed";
     }
   }
 }
@@ -294,7 +301,7 @@ function gameLoop() {
 drawBackground();
 
 startBtn.addEventListener("click", () => {
-  if (!gameStarted && !gameOver) {
+  if (!gameStarted && !gameOver && !levelCompleted) {
     gameStarted = true;
     startWave(0);
     gameLoop();
