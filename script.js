@@ -20,6 +20,10 @@ const towerSpots = [
 ];
 
 let gameStarted = false;
+let enemies = [];
+let spawnTimer = null;
+let animationId = null;
+const enemySpeed = 1.5;
 
 function drawBackground() {
   ctx.fillStyle = "#2e7d32";
@@ -87,12 +91,66 @@ function drawBasicTower(x, y) {
   ctx.fill();
 }
 
+function drawEnemies() {
+  for (const enemy of enemies) {
+    ctx.fillStyle = "#e53935";
+    ctx.beginPath();
+    ctx.arc(enemy.x, enemy.y, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#b71c1c";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function spawnEnemy() {
+  enemies.push({
+    x: pathPoints[0].x,
+    y: pathPoints[0].y,
+    pathIndex: 1
+  });
+}
+
+function updateEnemies() {
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const enemy = enemies[i];
+    const target = pathPoints[enemy.pathIndex];
+    const dx = target.x - enemy.x;
+    const dy = target.y - enemy.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist <= enemySpeed) {
+      enemy.x = target.x;
+      enemy.y = target.y;
+      enemy.pathIndex++;
+      if (enemy.pathIndex >= pathPoints.length) {
+        enemies.splice(i, 1);
+      }
+    } else {
+      enemy.x += (dx / dist) * enemySpeed;
+      enemy.y += (dy / dist) * enemySpeed;
+    }
+  }
+}
+
+function gameLoop() {
+  if (!gameStarted) return;
+  updateEnemies();
+  drawLevel1Map();
+  drawEnemies();
+  animationId = requestAnimationFrame(gameLoop);
+}
+
 drawBackground();
 
 startBtn.addEventListener("click", () => {
-  gameStarted = true;
-  statusText.textContent = "Level 1 started";
-  drawLevel1Map();
+  if (!gameStarted) {
+    gameStarted = true;
+    statusText.textContent = "Level 1 started";
+    spawnEnemy();
+    spawnTimer = setInterval(spawnEnemy, 2000);
+    gameLoop();
+  }
 });
 
 canvas.addEventListener("click", (event) => {
