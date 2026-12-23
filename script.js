@@ -25,8 +25,10 @@ let projectiles = [];
 let spawnTimer = null;
 let animationId = null;
 const enemySpeed = 1.5;
+const enemyMaxHealth = 3;
 const towerRange = 130;
 const towerFireRate = 40; // frames
+const towerDamage = 1;
 const projectileSpeed = 6;
 
 function drawBackground() {
@@ -104,6 +106,18 @@ function drawEnemies() {
     ctx.strokeStyle = "#b71c1c";
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    // Health bar above enemy
+    const barWidth = 24;
+    const barHeight = 4;
+    const barX = enemy.x - barWidth / 2;
+    const barY = enemy.y - 18;
+    const healthRatio = Math.max(0, enemy.health / enemy.maxHealth);
+
+    ctx.fillStyle = "#333";
+    ctx.fillRect(barX, barY, barWidth, barHeight);
+    ctx.fillStyle = "#4caf50";
+    ctx.fillRect(barX, barY, barWidth * healthRatio, barHeight);
   }
 }
 
@@ -111,7 +125,9 @@ function spawnEnemy() {
   enemies.push({
     x: pathPoints[0].x,
     y: pathPoints[0].y,
-    pathIndex: 1
+    pathIndex: 1,
+    health: enemyMaxHealth,
+    maxHealth: enemyMaxHealth
   });
 }
 
@@ -171,8 +187,11 @@ function updateProjectiles() {
     const dist = Math.hypot(dx, dy);
 
     if (dist <= projectileSpeed) {
-      const idx = enemies.indexOf(p.target);
-      if (idx !== -1) enemies.splice(idx, 1);
+      p.target.health -= towerDamage;
+      if (p.target.health <= 0) {
+        const idx = enemies.indexOf(p.target);
+        if (idx !== -1) enemies.splice(idx, 1);
+      }
       projectiles.splice(i, 1);
     } else {
       p.x += (dx / dist) * projectileSpeed;
