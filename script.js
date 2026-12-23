@@ -1,6 +1,7 @@
 const startBtn = document.getElementById("startBtn");
 const statusText = document.getElementById("status");
 const livesLabel = document.getElementById("lives-label");
+const coinsLabel = document.getElementById("coins-label");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -23,12 +24,14 @@ const towerSpots = [
 let gameStarted = false;
 let gameOver = false;
 let lives = 10;
+let coins = 0;
 let enemies = [];
 let projectiles = [];
 let spawnTimer = null;
 let animationId = null;
 const enemySpeed = 1.5;
 const enemyMaxHealth = 3;
+const enemyReward = 10;
 const towerRange = 130;
 const towerFireRate = 40; // frames
 const towerDamage = 1;
@@ -204,7 +207,11 @@ function updateProjectiles() {
       p.target.health -= towerDamage;
       if (p.target.health <= 0) {
         const idx = enemies.indexOf(p.target);
-        if (idx !== -1) enemies.splice(idx, 1);
+        if (idx !== -1) {
+          enemies.splice(idx, 1);
+          coins += enemyReward;
+          coinsLabel.textContent = `Coins: ${coins}`;
+        }
       }
       projectiles.splice(i, 1);
     } else {
