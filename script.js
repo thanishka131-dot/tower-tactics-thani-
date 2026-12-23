@@ -2,6 +2,7 @@ const startBtn = document.getElementById("startBtn");
 const nextLevelBtn = document.getElementById("nextLevelBtn");
 const pauseBtn = document.getElementById("pauseBtn");
 const resumeBtn = document.getElementById("resumeBtn");
+const restartBtn = document.getElementById("restartBtn");
 const statusText = document.getElementById("status");
 const levelLabel = document.getElementById("level-label");
 const livesLabel = document.getElementById("lives-label");
@@ -11,7 +12,7 @@ const waveLabel = document.getElementById("wave-label");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-let pathPoints = [
+const level1PathPoints = [
   { x: 0, y: 80 },
   { x: 200, y: 80 },
   { x: 200, y: 260 },
@@ -20,12 +21,15 @@ let pathPoints = [
   { x: 640, y: 120 }
 ];
 
-let towerSpots = [
-  { x: 120, y: 150, hasTower: false, cooldown: 0 },
-  { x: 280, y: 180, hasTower: false, cooldown: 0 },
-  { x: 360, y: 180, hasTower: false, cooldown: 0 },
-  { x: 520, y: 200, hasTower: false, cooldown: 0 }
+const level1TowerSpots = [
+  { x: 120, y: 150, hasTower: false, cooldown: 0, level: 1 },
+  { x: 280, y: 180, hasTower: false, cooldown: 0, level: 1 },
+  { x: 360, y: 180, hasTower: false, cooldown: 0, level: 1 },
+  { x: 520, y: 200, hasTower: false, cooldown: 0, level: 1 }
 ];
+
+let pathPoints = level1PathPoints;
+let towerSpots = level1TowerSpots;
 
 const level2PathPoints = [
   { x: 0, y: 280 },
@@ -217,6 +221,7 @@ function updateEnemies() {
           spawnTimer = null;
           cancelAnimationFrame(animationId);
           statusText.textContent = "Game Over";
+          restartBtn.style.display = "inline-block";
           return;
         }
       }
@@ -343,6 +348,7 @@ function checkWaveComplete() {
         nextLevelBtn.style.display = "inline-block";
       } else {
         statusText.textContent = `You Win! Final Score: ${score} | Lives Remaining: ${lives}`;
+        restartBtn.style.display = "inline-block";
       }
     }
   }
@@ -404,6 +410,46 @@ resumeBtn.addEventListener("click", () => {
   isPaused = false;
   statusText.textContent = `Level ${currentLevel} - Wave ${currentWave + 1}`;
   gameLoop();
+});
+
+restartBtn.addEventListener("click", () => {
+  if (spawnTimer) {
+    clearInterval(spawnTimer);
+    spawnTimer = null;
+  }
+  cancelAnimationFrame(animationId);
+
+  for (const spot of [...level1TowerSpots, ...level2TowerSpots]) {
+    spot.hasTower = false;
+    spot.cooldown = 0;
+    spot.level = 1;
+  }
+
+  currentLevel = 1;
+  pathPoints = level1PathPoints;
+  towerSpots = level1TowerSpots;
+  enemies = [];
+  projectiles = [];
+  selectedTower = null;
+  currentWave = 0;
+  enemiesToSpawn = 0;
+  lives = 10;
+  coins = 40;
+  score = 0;
+  gameStarted = false;
+  isPaused = false;
+  gameOver = false;
+  levelCompleted = false;
+
+  restartBtn.style.display = "none";
+  nextLevelBtn.style.display = "none";
+  levelLabel.textContent = "Level 1";
+  waveLabel.textContent = `Wave: 1 / ${waveCounts.length}`;
+  livesLabel.textContent = `Lives: ${lives}`;
+  coinsLabel.textContent = `Coins: ${coins}`;
+  scoreLabel.textContent = `Score: ${score}`;
+  statusText.textContent = "";
+  drawLevel1Map();
 });
 
 canvas.addEventListener("click", (event) => {
