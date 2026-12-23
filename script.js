@@ -13,11 +13,13 @@ const pathPoints = [
 ];
 
 const towerSpots = [
-  { x: 120, y: 150 },
-  { x: 280, y: 180 },
-  { x: 360, y: 180 },
-  { x: 520, y: 200 }
+  { x: 120, y: 150, hasTower: false },
+  { x: 280, y: 180, hasTower: false },
+  { x: 360, y: 180, hasTower: false },
+  { x: 520, y: 200, hasTower: false }
 ];
+
+let gameStarted = false;
 
 function drawBackground() {
   ctx.fillStyle = "#2e7d32";
@@ -58,7 +60,7 @@ function drawLevel1Map() {
   ctx.fillStyle = "#fff";
   ctx.fillText("END", end.x - 20, end.y + 4);
 
-  // Empty tower placement spots
+  // Empty tower placement spots and placed basic towers
   for (const spot of towerSpots) {
     ctx.fillStyle = "#81c784";
     ctx.strokeStyle = "#1b5e20";
@@ -67,12 +69,45 @@ function drawLevel1Map() {
     ctx.arc(spot.x, spot.y, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    if (spot.hasTower) {
+      drawBasicTower(spot.x, spot.y);
+    }
   }
+}
+
+function drawBasicTower(x, y) {
+  // Base
+  ctx.fillStyle = "#455a64";
+  ctx.fillRect(x - 12, y - 12, 24, 24);
+  // Top turret
+  ctx.fillStyle = "#90caf9";
+  ctx.beginPath();
+  ctx.arc(x, y, 8, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 drawBackground();
 
 startBtn.addEventListener("click", () => {
+  gameStarted = true;
   statusText.textContent = "Level 1 started";
   drawLevel1Map();
+});
+
+canvas.addEventListener("click", (event) => {
+  if (!gameStarted) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const mouseX = event.clientX - rect.left;
+  const mouseY = event.clientY - rect.top;
+
+  for (const spot of towerSpots) {
+    const dist = Math.hypot(mouseX - spot.x, mouseY - spot.y);
+    if (dist <= 20 && !spot.hasTower) {
+      spot.hasTower = true;
+      drawLevel1Map();
+      break;
+    }
+  }
 });
