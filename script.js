@@ -56,6 +56,7 @@ let currentWave = 0;
 let enemiesToSpawn = 0;
 let enemies = [];
 let projectiles = [];
+let selectedTower = null;
 let spawnTimer = null;
 let animationId = null;
 const enemySpeed = 1.5;
@@ -109,6 +110,18 @@ function drawLevel1Map() {
   ctx.fillText("END", end.x - 20, end.y + 4);
 
   // Empty tower placement spots and placed basic towers
+  if (selectedTower && selectedTower.hasTower) {
+    ctx.save();
+    ctx.fillStyle = "rgba(144, 202, 249, 0.2)";
+    ctx.strokeStyle = "rgba(144, 202, 249, 0.7)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(selectedTower.x, selectedTower.y, towerRange, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   for (const spot of towerSpots) {
     ctx.fillStyle = "#81c784";
     ctx.strokeStyle = "#1b5e20";
@@ -354,6 +367,7 @@ nextLevelBtn.addEventListener("click", () => {
   towerSpots = level2TowerSpots;
   enemies = [];
   projectiles = [];
+  selectedTower = null;
   currentWave = 0;
   enemiesToSpawn = 0;
   levelCompleted = false;
@@ -373,9 +387,11 @@ canvas.addEventListener("click", (event) => {
   const mouseX = event.clientX - rect.left;
   const mouseY = event.clientY - rect.top;
 
+  let clickedSpot = false;
   for (const spot of towerSpots) {
     const dist = Math.hypot(mouseX - spot.x, mouseY - spot.y);
     if (dist <= 20) {
+      clickedSpot = true;
       if (!spot.hasTower) {
         if (coins < towerCost) {
           statusText.textContent = "Not enough coins";
@@ -385,12 +401,15 @@ canvas.addEventListener("click", (event) => {
         coinsLabel.textContent = `Coins: ${coins}`;
         spot.hasTower = true;
         spot.level = 1;
+        selectedTower = spot;
         statusText.textContent = `Level ${currentLevel} started`;
         drawLevel1Map();
         break;
       } else {
+        selectedTower = spot;
         if (coins < towerUpgradeCost) {
           statusText.textContent = "Not enough coins";
+          drawLevel1Map();
           break;
         }
         coins -= towerUpgradeCost;
@@ -401,5 +420,9 @@ canvas.addEventListener("click", (event) => {
         break;
       }
     }
+  }
+  if (!clickedSpot && selectedTower) {
+    selectedTower = null;
+    drawLevel1Map();
   }
 });
