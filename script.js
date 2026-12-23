@@ -24,7 +24,7 @@ const towerSpots = [
 let gameStarted = false;
 let gameOver = false;
 let lives = 10;
-let coins = 0;
+let coins = 40;
 let enemies = [];
 let projectiles = [];
 let spawnTimer = null;
@@ -35,6 +35,7 @@ const enemyReward = 10;
 const towerRange = 130;
 const towerFireRate = 40; // frames
 const towerDamage = 1;
+const towerCost = 20;
 const projectileSpeed = 6;
 
 function drawBackground() {
@@ -264,7 +265,14 @@ canvas.addEventListener("click", (event) => {
   for (const spot of towerSpots) {
     const dist = Math.hypot(mouseX - spot.x, mouseY - spot.y);
     if (dist <= 20 && !spot.hasTower) {
+      if (coins < towerCost) {
+        statusText.textContent = "Not enough coins";
+        break;
+      }
+      coins -= towerCost;
+      coinsLabel.textContent = `Coins: ${coins}`;
       spot.hasTower = true;
+      statusText.textContent = "Level 1 started";
       drawLevel1Map();
       break;
     }
