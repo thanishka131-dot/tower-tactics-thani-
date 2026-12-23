@@ -1,12 +1,14 @@
 const startBtn = document.getElementById("startBtn");
+const nextLevelBtn = document.getElementById("nextLevelBtn");
 const statusText = document.getElementById("status");
+const levelLabel = document.getElementById("level-label");
 const livesLabel = document.getElementById("lives-label");
 const coinsLabel = document.getElementById("coins-label");
 const waveLabel = document.getElementById("wave-label");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const pathPoints = [
+let pathPoints = [
   { x: 0, y: 80 },
   { x: 200, y: 80 },
   { x: 200, y: 260 },
@@ -15,12 +17,33 @@ const pathPoints = [
   { x: 640, y: 120 }
 ];
 
-const towerSpots = [
+let towerSpots = [
   { x: 120, y: 150, hasTower: false, cooldown: 0 },
   { x: 280, y: 180, hasTower: false, cooldown: 0 },
   { x: 360, y: 180, hasTower: false, cooldown: 0 },
   { x: 520, y: 200, hasTower: false, cooldown: 0 }
 ];
+
+const level2PathPoints = [
+  { x: 0, y: 280 },
+  { x: 160, y: 280 },
+  { x: 160, y: 80 },
+  { x: 360, y: 80 },
+  { x: 360, y: 260 },
+  { x: 520, y: 260 },
+  { x: 520, y: 120 },
+  { x: 640, y: 120 }
+];
+
+const level2TowerSpots = [
+  { x: 80, y: 200, hasTower: false, cooldown: 0 },
+  { x: 260, y: 160, hasTower: false, cooldown: 0 },
+  { x: 440, y: 180, hasTower: false, cooldown: 0 },
+  { x: 440, y: 310, hasTower: false, cooldown: 0 },
+  { x: 580, y: 200, hasTower: false, cooldown: 0 }
+];
+
+let currentLevel = 1;
 
 let gameStarted = false;
 let gameOver = false;
@@ -44,7 +67,7 @@ const towerCost = 20;
 const projectileSpeed = 6;
 
 function drawBackground() {
-  ctx.fillStyle = "#2e7d32";
+  ctx.fillStyle = currentLevel === 2 ? "#33691e" : "#2e7d32";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
@@ -52,7 +75,7 @@ function drawLevel1Map() {
   drawBackground();
 
   // Winding enemy path
-  ctx.strokeStyle = "#c2a878";
+  ctx.strokeStyle = currentLevel === 2 ? "#a1887f" : "#c2a878";
   ctx.lineWidth = 44;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -281,6 +304,9 @@ function checkWaveComplete() {
       }
       cancelAnimationFrame(animationId);
       statusText.textContent = "Level 1 Completed";
+      if (currentLevel === 1) {
+        nextLevelBtn.style.display = "inline-block";
+      }
     }
   }
 }
@@ -306,6 +332,22 @@ startBtn.addEventListener("click", () => {
     startWave(0);
     gameLoop();
   }
+});
+
+nextLevelBtn.addEventListener("click", () => {
+  if (currentLevel !== 1 || !levelCompleted) return;
+  currentLevel = 2;
+  pathPoints = level2PathPoints;
+  towerSpots = level2TowerSpots;
+  enemies = [];
+  projectiles = [];
+  levelCompleted = false;
+  gameStarted = false;
+  gameOver = false;
+  nextLevelBtn.style.display = "none";
+  levelLabel.textContent = "Level 2";
+  statusText.textContent = "Level 2 ready";
+  drawLevel1Map();
 });
 
 canvas.addEventListener("click", (event) => {
