@@ -86,7 +86,7 @@ function drawBackground() {
 }
 
 function drawLevel1Map() {
-  drawBackground();
+  drawLevel1Map();
 
   // Winding enemy path
   ctx.strokeStyle = currentLevel === 2 ? "#a1887f" : "#c2a878";
@@ -367,7 +367,7 @@ function gameLoop() {
   animationId = requestAnimationFrame(gameLoop);
 }
 
-drawBackground();
+drawLevel1Map();
 
 startBtn.addEventListener("click", () => {
   if (!gameStarted && !gameOver && !levelCompleted) {
@@ -453,7 +453,7 @@ restartBtn.addEventListener("click", () => {
 });
 
 canvas.addEventListener("click", (event) => {
-  if (!gameStarted) return;
+  if (!gameStarted || gameOver || levelCompleted) return;
 
   const rect = canvas.getBoundingClientRect();
   const mouseX = event.clientX - rect.left;
