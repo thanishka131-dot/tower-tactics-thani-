@@ -338,9 +338,11 @@ function checkWaveComplete() {
         spawnTimer = null;
       }
       cancelAnimationFrame(animationId);
-      statusText.textContent = `Level ${currentLevel} Completed`;
       if (currentLevel === 1) {
+        statusText.textContent = "Level 1 Completed";
         nextLevelBtn.style.display = "inline-block";
+      } else {
+        statusText.textContent = `You Win! Final Score: ${score} | Lives Remaining: ${lives}`;
       }
     }
   }
