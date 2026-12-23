@@ -51,6 +51,7 @@ let levelCompleted = false;
 let lives = 10;
 let coins = 40;
 const waveCounts = [3, 5, 7];
+const level2WaveCounts = [4, 6, 8];
 let currentWave = 0;
 let enemiesToSpawn = 0;
 let enemies = [];
@@ -58,6 +59,7 @@ let projectiles = [];
 let spawnTimer = null;
 let animationId = null;
 const enemySpeed = 1.5;
+const level2EnemySpeed = 2.1;
 const enemyMaxHealth = 3;
 const enemyReward = 10;
 const towerRange = 130;
@@ -167,6 +169,7 @@ function spawnEnemy() {
 }
 
 function updateEnemies() {
+  const speed = currentLevel === 2 ? level2EnemySpeed : enemySpeed;
   for (let i = enemies.length - 1; i >= 0; i--) {
     const enemy = enemies[i];
     const target = pathPoints[enemy.pathIndex];
@@ -174,7 +177,7 @@ function updateEnemies() {
     const dy = target.y - enemy.y;
     const dist = Math.hypot(dx, dy);
 
-    if (dist <= enemySpeed) {
+    if (dist <= speed) {
       enemy.x = target.x;
       enemy.y = target.y;
       enemy.pathIndex++;
@@ -193,8 +196,8 @@ function updateEnemies() {
         }
       }
     } else {
-      enemy.x += (dx / dist) * enemySpeed;
-      enemy.y += (dy / dist) * enemySpeed;
+      enemy.x += (dx / dist) * speed;
+      enemy.y += (dy / dist) * speed;
     }
   }
 }
@@ -260,10 +263,11 @@ function drawProjectiles() {
 }
 
 function startWave(waveIndex) {
+  const activeWaveCounts = currentLevel === 2 ? level2WaveCounts : waveCounts;
   currentWave = waveIndex;
-  enemiesToSpawn = waveCounts[currentWave];
-  waveLabel.textContent = `Wave: ${currentWave + 1} / ${waveCounts.length}`;
-  statusText.textContent = `Level 1 - Wave ${currentWave + 1}`;
+  enemiesToSpawn = activeWaveCounts[currentWave];
+  waveLabel.textContent = `Wave: ${currentWave + 1} / ${activeWaveCounts.length}`;
+  statusText.textContent = `Level ${currentLevel} - Wave ${currentWave + 1}`;
 
   if (spawnTimer) {
     clearInterval(spawnTimer);
@@ -292,8 +296,9 @@ function startWave(waveIndex) {
 
 function checkWaveComplete() {
   if (!gameStarted || gameOver || levelCompleted) return;
+  const activeWaveCounts = currentLevel === 2 ? level2WaveCounts : waveCounts;
   if (enemiesToSpawn === 0 && enemies.length === 0) {
-    if (currentWave + 1 < waveCounts.length) {
+    if (currentWave + 1 < activeWaveCounts.length) {
       startWave(currentWave + 1);
     } else if (lives > 0) {
       levelCompleted = true;
@@ -303,7 +308,7 @@ function checkWaveComplete() {
         spawnTimer = null;
       }
       cancelAnimationFrame(animationId);
-      statusText.textContent = "Level 1 Completed";
+      statusText.textContent = `Level ${currentLevel} Completed`;
       if (currentLevel === 1) {
         nextLevelBtn.style.display = "inline-block";
       }
@@ -341,11 +346,14 @@ nextLevelBtn.addEventListener("click", () => {
   towerSpots = level2TowerSpots;
   enemies = [];
   projectiles = [];
+  currentWave = 0;
+  enemiesToSpawn = 0;
   levelCompleted = false;
   gameStarted = false;
   gameOver = false;
   nextLevelBtn.style.display = "none";
   levelLabel.textContent = "Level 2";
+  waveLabel.textContent = `Wave: 1 / ${level2WaveCounts.length}`;
   statusText.textContent = "Level 2 ready";
   drawLevel1Map();
 });
