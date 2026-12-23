@@ -89,6 +89,33 @@ body {
   background: #1565c0;
 }
 
+#pauseBtn,
+#resumeBtn {
+  padding: 8px 20px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#pauseBtn {
+  background: #f57c00;
+}
+
+#pauseBtn:hover {
+  background: #ef6c00;
+}
+
+#resumeBtn {
+  background: #00897b;
+}
+
+#resumeBtn:hover {
+  background: #00796b;
+}
+
 #status {
   min-height: 1.2em;
   font-size: 1.1rem;

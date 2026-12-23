@@ -1,5 +1,7 @@
 const startBtn = document.getElementById("startBtn");
 const nextLevelBtn = document.getElementById("nextLevelBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resumeBtn = document.getElementById("resumeBtn");
 const statusText = document.getElementById("status");
 const levelLabel = document.getElementById("level-label");
 const livesLabel = document.getElementById("lives-label");
@@ -47,6 +49,7 @@ const level2TowerSpots = [
 let currentLevel = 1;
 
 let gameStarted = false;
+let isPaused = false;
 let gameOver = false;
 let levelCompleted = false;
 let lives = 10;
@@ -310,6 +313,7 @@ function startWave(waveIndex) {
         spawnTimer = null;
         return;
       }
+      if (isPaused) return;
       spawnEnemy();
       enemiesToSpawn--;
       if (enemiesToSpawn <= 0) {
@@ -343,7 +347,7 @@ function checkWaveComplete() {
 }
 
 function gameLoop() {
-  if (!gameStarted || gameOver) return;
+  if (!gameStarted || gameOver || levelCompleted || isPaused) return;
   updateEnemies();
   if (gameOver) return;
   updateTowers();
@@ -377,12 +381,27 @@ nextLevelBtn.addEventListener("click", () => {
   enemiesToSpawn = 0;
   levelCompleted = false;
   gameStarted = false;
+  isPaused = false;
   gameOver = false;
   nextLevelBtn.style.display = "none";
   levelLabel.textContent = "Level 2";
   waveLabel.textContent = `Wave: 1 / ${level2WaveCounts.length}`;
   statusText.textContent = "Level 2 ready";
   drawLevel1Map();
+});
+
+pauseBtn.addEventListener("click", () => {
+  if (!gameStarted || gameOver || levelCompleted || isPaused) return;
+  isPaused = true;
+  cancelAnimationFrame(animationId);
+  statusText.textContent = "Paused";
+});
+
+resumeBtn.addEventListener("click", () => {
+  if (!gameStarted || gameOver || levelCompleted || !isPaused) return;
+  isPaused = false;
+  statusText.textContent = `Level ${currentLevel} - Wave ${currentWave + 1}`;
+  gameLoop();
 });
 
 canvas.addEventListener("click", (event) => {
