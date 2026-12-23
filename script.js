@@ -4,6 +4,7 @@ const statusText = document.getElementById("status");
 const levelLabel = document.getElementById("level-label");
 const livesLabel = document.getElementById("lives-label");
 const coinsLabel = document.getElementById("coins-label");
+const scoreLabel = document.getElementById("score-label");
 const waveLabel = document.getElementById("wave-label");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -50,6 +51,7 @@ let gameOver = false;
 let levelCompleted = false;
 let lives = 10;
 let coins = 40;
+let score = 0;
 const waveCounts = [3, 5, 7];
 const level2WaveCounts = [4, 6, 8];
 let currentWave = 0;
@@ -63,6 +65,7 @@ const enemySpeed = 1.5;
 const level2EnemySpeed = 2.1;
 const enemyMaxHealth = 3;
 const enemyReward = 10;
+const enemyScore = 100;
 const towerRange = 130;
 const towerFireRate = 40; // frames
 const towerDamage = 1;
@@ -264,6 +267,8 @@ function updateProjectiles() {
           enemies.splice(idx, 1);
           coins += enemyReward;
           coinsLabel.textContent = `Coins: ${coins}`;
+          score += enemyScore;
+          scoreLabel.textContent = `Score: ${score}`;
         }
       }
       projectiles.splice(i, 1);
