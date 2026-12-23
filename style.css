@@ -29,6 +29,12 @@ body {
   color: #a5d6a7;
 }
 
+#lives-label {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #ef9a9a;
+}
+
 #gameCanvas {
   background: #2e7d32;
   border: 3px solid #a5d6a7;

@@ -1,5 +1,6 @@
 const startBtn = document.getElementById("startBtn");
 const statusText = document.getElementById("status");
+const livesLabel = document.getElementById("lives-label");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -20,6 +21,8 @@ const towerSpots = [
 ];
 
 let gameStarted = false;
+let gameOver = false;
+let lives = 10;
 let enemies = [];
 let projectiles = [];
 let spawnTimer = null;
@@ -145,6 +148,17 @@ function updateEnemies() {
       enemy.pathIndex++;
       if (enemy.pathIndex >= pathPoints.length) {
         enemies.splice(i, 1);
+        lives = Math.max(0, lives - 1);
+        livesLabel.textContent = `Lives: ${lives}`;
+        if (lives === 0) {
+          gameOver = true;
+          gameStarted = false;
+          clearInterval(spawnTimer);
+          spawnTimer = null;
+          cancelAnimationFrame(animationId);
+          statusText.textContent = "Game Over";
+          return;
+        }
       }
     } else {
       enemy.x += (dx / dist) * enemySpeed;
@@ -210,8 +224,9 @@ function drawProjectiles() {
 }
 
 function gameLoop() {
-  if (!gameStarted) return;
+  if (!gameStarted || gameOver) return;
   updateEnemies();
+  if (gameOver) return;
   updateTowers();
   updateProjectiles();
   drawLevel1Map();
@@ -223,7 +238,7 @@ function gameLoop() {
 drawBackground();
 
 startBtn.addEventListener("click", () => {
-  if (!gameStarted) {
+  if (!gameStarted && !gameOver) {
     gameStarted = true;
     statusText.textContent = "Level 1 started";
     spawnEnemy();
