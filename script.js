@@ -66,6 +66,7 @@ const towerRange = 130;
 const towerFireRate = 40; // frames
 const towerDamage = 1;
 const towerCost = 20;
+const towerUpgradeCost = 30;
 const projectileSpeed = 6;
 
 function drawBackground() {
@@ -118,12 +119,12 @@ function drawLevel1Map() {
     ctx.stroke();
 
     if (spot.hasTower) {
-      drawBasicTower(spot.x, spot.y);
+      drawBasicTower(spot.x, spot.y, spot.level || 1);
     }
   }
 }
 
-function drawBasicTower(x, y) {
+function drawBasicTower(x, y, level = 1) {
   // Base
   ctx.fillStyle = "#455a64";
   ctx.fillRect(x - 12, y - 12, 24, 24);
@@ -132,6 +133,11 @@ function drawBasicTower(x, y) {
   ctx.beginPath();
   ctx.arc(x, y, 8, 0, Math.PI * 2);
   ctx.fill();
+  // Upgrade level label
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 10px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(`Lv${level}`, x, y + 22);
 }
 
 function drawEnemies() {
@@ -214,10 +220,12 @@ function updateTowers() {
       (enemy) => Math.hypot(enemy.x - spot.x, enemy.y - spot.y) <= towerRange
     );
     if (target) {
+      const damage = towerDamage + ((spot.level || 1) - 1);
       projectiles.push({
         x: spot.x,
         y: spot.y,
-        target
+        target,
+        damage
       });
       spot.cooldown = towerFireRate;
     }
@@ -236,7 +244,7 @@ function updateProjectiles() {
     const dist = Math.hypot(dx, dy);
 
     if (dist <= projectileSpeed) {
-      p.target.health -= towerDamage;
+      p.target.health -= p.damage ?? towerDamage;
       if (p.target.health <= 0) {
         const idx = enemies.indexOf(p.target);
         if (idx !== -1) {
@@ -367,17 +375,31 @@ canvas.addEventListener("click", (event) => {
 
   for (const spot of towerSpots) {
     const dist = Math.hypot(mouseX - spot.x, mouseY - spot.y);
-    if (dist <= 20 && !spot.hasTower) {
-      if (coins < towerCost) {
-        statusText.textContent = "Not enough coins";
+    if (dist <= 20) {
+      if (!spot.hasTower) {
+        if (coins < towerCost) {
+          statusText.textContent = "Not enough coins";
+          break;
+        }
+        coins -= towerCost;
+        coinsLabel.textContent = `Coins: ${coins}`;
+        spot.hasTower = true;
+        spot.level = 1;
+        statusText.textContent = `Level ${currentLevel} started`;
+        drawLevel1Map();
+        break;
+      } else {
+        if (coins < towerUpgradeCost) {
+          statusText.textContent = "Not enough coins";
+          break;
+        }
+        coins -= towerUpgradeCost;
+        coinsLabel.textContent = `Coins: ${coins}`;
+        spot.level = (spot.level || 1) + 1;
+        statusText.textContent = `Tower upgraded to Lv${spot.level}`;
+        drawLevel1Map();
         break;
       }
-      coins -= towerCost;
-      coinsLabel.textContent = `Coins: ${coins}`;
-      spot.hasTower = true;
-      statusText.textContent = "Level 1 started";
-      drawLevel1Map();
-      break;
     }
   }
 });
