@@ -2,6 +2,7 @@ const startBtn = document.getElementById("startBtn");
 const statusText = document.getElementById("status");
 const livesLabel = document.getElementById("lives-label");
 const coinsLabel = document.getElementById("coins-label");
+const waveLabel = document.getElementById("wave-label");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -25,6 +26,9 @@ let gameStarted = false;
 let gameOver = false;
 let lives = 10;
 let coins = 40;
+const waveCounts = [3, 5, 7];
+let currentWave = 0;
+let enemiesToSpawn = 0;
 let enemies = [];
 let projectiles = [];
 let spawnTimer = null;
@@ -231,12 +235,56 @@ function drawProjectiles() {
   }
 }
 
+function startWave(waveIndex) {
+  currentWave = waveIndex;
+  enemiesToSpawn = waveCounts[currentWave];
+  waveLabel.textContent = `Wave: ${currentWave + 1} / ${waveCounts.length}`;
+  statusText.textContent = `Level 1 - Wave ${currentWave + 1}`;
+
+  if (spawnTimer) {
+    clearInterval(spawnTimer);
+    spawnTimer = null;
+  }
+
+  spawnEnemy();
+  enemiesToSpawn--;
+
+  if (enemiesToSpawn > 0) {
+    spawnTimer = setInterval(() => {
+      if (!gameStarted || gameOver) {
+        clearInterval(spawnTimer);
+        spawnTimer = null;
+        return;
+      }
+      spawnEnemy();
+      enemiesToSpawn--;
+      if (enemiesToSpawn <= 0) {
+        clearInterval(spawnTimer);
+        spawnTimer = null;
+      }
+    }, 1500);
+  }
+}
+
+function checkWaveComplete() {
+  if (!gameStarted || gameOver) return;
+  if (enemiesToSpawn === 0 && enemies.length === 0) {
+    if (currentWave + 1 < waveCounts.length) {
+      startWave(currentWave + 1);
+    } else {
+      gameStarted = false;
+      statusText.textContent = "Level 1 Complete!";
+    }
+  }
+}
+
 function gameLoop() {
   if (!gameStarted || gameOver) return;
   updateEnemies();
   if (gameOver) return;
   updateTowers();
   updateProjectiles();
+  checkWaveComplete();
   drawLevel1Map();
   drawEnemies();
   drawProjectiles();
@@ -248,9 +296,7 @@ drawBackground();
 startBtn.addEventListener("click", () => {
   if (!gameStarted && !gameOver) {
     gameStarted = true;
-    statusText.textContent = "Level 1 started";
-    spawnEnemy();
-    spawnTimer = setInterval(spawnEnemy, 2000);
+    startWave(0);
     gameLoop();
   }
 });
