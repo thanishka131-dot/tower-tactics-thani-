@@ -13,17 +13,21 @@ const pathPoints = [
 ];
 
 const towerSpots = [
-  { x: 120, y: 150, hasTower: false },
-  { x: 280, y: 180, hasTower: false },
-  { x: 360, y: 180, hasTower: false },
-  { x: 520, y: 200, hasTower: false }
+  { x: 120, y: 150, hasTower: false, cooldown: 0 },
+  { x: 280, y: 180, hasTower: false, cooldown: 0 },
+  { x: 360, y: 180, hasTower: false, cooldown: 0 },
+  { x: 520, y: 200, hasTower: false, cooldown: 0 }
 ];
 
 let gameStarted = false;
 let enemies = [];
+let projectiles = [];
 let spawnTimer = null;
 let animationId = null;
 const enemySpeed = 1.5;
+const towerRange = 130;
+const towerFireRate = 40; // frames
+const projectileSpeed = 6;
 
 function drawBackground() {
   ctx.fillStyle = "#2e7d32";
@@ -133,11 +137,67 @@ function updateEnemies() {
   }
 }
 
+function updateTowers() {
+  for (const spot of towerSpots) {
+    if (!spot.hasTower) continue;
+    if (spot.cooldown > 0) {
+      spot.cooldown--;
+      continue;
+    }
+
+    const target = enemies.find(
+      (enemy) => Math.hypot(enemy.x - spot.x, enemy.y - spot.y) <= towerRange
+    );
+    if (target) {
+      projectiles.push({
+        x: spot.x,
+        y: spot.y,
+        target
+      });
+      spot.cooldown = towerFireRate;
+    }
+  }
+}
+
+function updateProjectiles() {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    if (!enemies.includes(p.target)) {
+      projectiles.splice(i, 1);
+      continue;
+    }
+    const dx = p.target.x - p.x;
+    const dy = p.target.y - p.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist <= projectileSpeed) {
+      const idx = enemies.indexOf(p.target);
+      if (idx !== -1) enemies.splice(idx, 1);
+      projectiles.splice(i, 1);
+    } else {
+      p.x += (dx / dist) * projectileSpeed;
+      p.y += (dy / dist) * projectileSpeed;
+    }
+  }
+}
+
+function drawProjectiles() {
+  ctx.fillStyle = "#ffeb3b";
+  for (const p of projectiles) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function gameLoop() {
   if (!gameStarted) return;
   updateEnemies();
+  updateTowers();
+  updateProjectiles();
   drawLevel1Map();
   drawEnemies();
+  drawProjectiles();
   animationId = requestAnimationFrame(gameLoop);
 }
 
